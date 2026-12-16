@@ -1,12 +1,20 @@
+require("dotenv").config();   // SIEMPRE la primera línea: carga el .env
+
+const mongoose = require("mongoose");
 const app = require("./src/app");
 const predictionService = require("./src/services/prediction.service");
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3002;
 
 async function iniciar() {
-  // Primero el modelo, luego aceptar peticiones
+  // 1. Conectar a MongoDB
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log("Conectado a MongoDB");
+
+  // 2. Cargar el modelo
   await predictionService.initModel();
 
+  // 3. Aceptar peticiones
   app.listen(PORT, () => {
     console.log(`Servidor en http://localhost:${PORT}`);
   });
